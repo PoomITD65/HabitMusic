@@ -54,22 +54,68 @@ export default function MusicPlayer({
   const audioRef = useRef<HTMLAudioElement>(null)
 
   useEffect(() => {
-    if (currentPlaylist && musicPlaylists[currentPlaylist]) {
-      const playlist = musicPlaylists[currentPlaylist]
-      if (playlist.length > 0 && !currentTrack) {
+    const chosen = currentPlaylist && musicPlaylists[currentPlaylist] ? currentPlaylist : (musicPlaylists["local_assets"] ? "local_assets" : undefined)
+    if (chosen) {
+      const playlist = musicPlaylists[chosen]
+      if (playlist?.length > 0 && !currentTrack) {
         setCurrentTrack(playlist[0])
       }
     }
   }, [currentPlaylist, currentTrack])
 
+  // Sync native <audio> for local tracks; fallback timer for remote links
   useEffect(() => {
-    let interval: NodeJS.Timeout
-    if (isPlaying && currentTrack) {
+    const audio = audioRef.current
+    const effectivePlaylist = currentPlaylist && musicPlaylists[currentPlaylist] ? currentPlaylist : (musicPlaylists["local_assets"] ? "local_assets" : currentPlaylist)
+    const isLocal = currentTrack?.type === "local"
+
+    if (!audio) return
+
+    // Set source and initial settings when track changes
+    if (isLocal && currentTrack?.url) {
+      try {
+        audio.src = encodeURI(currentTrack.url)
+      } catch {
+        audio.src = currentTrack.url
+      }
+      audio.preload = "metadata"
+      audio.muted = isMuted
+      audio.volume = Math.max(0, Math.min(1, (isMuted ? 0 : volume) / 100))
+      setCurrentTime(0)
+    }
+
+    // Control playback
+    if (isLocal) {
+      if (isPlaying) audio.play().catch(() => {})
+      else audio.pause()
+    }
+
+    // Wire events
+    const onTime = () => setCurrentTime(Math.floor(audio.currentTime || 0))
+    const onMeta = () => setDuration(Math.floor(audio.duration || 0))
+    const onEnded = () => {
+      if (isRepeat) {
+        audio.currentTime = 0
+        audio.play().catch(() => {})
+      } else {
+        handleNext()
+      }
+    }
+
+    if (isLocal) {
+      audio.addEventListener("timeupdate", onTime)
+      audio.addEventListener("loadedmetadata", onMeta)
+      audio.addEventListener("ended", onEnded)
+    }
+
+    // Fallback interval for non-local
+    let interval: NodeJS.Timeout | undefined
+    if (!isLocal && isPlaying && currentTrack) {
       interval = setInterval(() => {
         setCurrentTime((prev) => {
           const newTime = prev + 1
-          if (newTime >= (currentTrack.duration || 180)) {
-            // Auto-advance to next track
+          const maxDur = (currentTrack as any).duration || 180
+          if (newTime >= maxDur) {
             handleNext()
             return 0
           }
@@ -77,8 +123,16 @@ export default function MusicPlayer({
         })
       }, 1000)
     }
-    return () => clearInterval(interval)
-  }, [isPlaying, currentTrack])
+
+    return () => {
+      if (interval) clearInterval(interval)
+      if (isLocal) {
+        audio.removeEventListener("timeupdate", onTime)
+        audio.removeEventListener("loadedmetadata", onMeta)
+        audio.removeEventListener("ended", onEnded)
+      }
+    }
+  }, [isPlaying, currentTrack, isMuted, volume, isRepeat, currentPlaylist])
 
   const handleNext = () => {
     if (!currentPlaylist || !currentTrack) return
@@ -123,16 +177,31 @@ export default function MusicPlayer({
   }
 
   const handleSeek = (value: number[]) => {
-    setCurrentTime(value[0])
+    const target = value[0]
+    const isLocal = currentTrack?.type === "local"
+    if (isLocal && audioRef.current) {
+      audioRef.current.currentTime = target
+    }
+    setCurrentTime(target)
   }
 
   const handleVolumeChange = (value: number[]) => {
-    setVolume(value[0])
-    setIsMuted(value[0] === 0)
+    const v = value[0]
+    setVolume(v)
+    setIsMuted(v === 0)
+    if (audioRef.current) {
+      audioRef.current.muted = v === 0
+      audioRef.current.volume = Math.max(0, Math.min(1, v / 100))
+    }
   }
 
   const toggleMute = () => {
-    setIsMuted(!isMuted)
+    const next = !isMuted
+    setIsMuted(next)
+    if (audioRef.current) {
+      audioRef.current.muted = next
+      if (!next) audioRef.current.volume = Math.max(0, Math.min(1, volume / 100))
+    }
   }
 
   const toggleFavorite = (trackId: string) => {
@@ -160,13 +229,15 @@ export default function MusicPlayer({
     )
   }
 
-  const trackDuration = currentTrack.duration || 180
+  const trackDuration = currentTrack?.type === "local" ? (duration || 0) : ((currentTrack as any).duration || 180)
 
   return (
     <div className="space-y-4">
       {/* Main Player */}
       <Card className="music-visualizer">
         <CardContent className="p-6">
+          {/* Hidden native audio for local files */}
+          <audio ref={audioRef} hidden />
           <div className="space-y-4">
             {/* Track Info */}
             <div className="text-center">
@@ -264,14 +335,16 @@ export default function MusicPlayer({
               </div>
 
               <div className="flex gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => openExternalLink(currentTrack.url)}
-                  className="text-white hover:bg-white/20"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </Button>
+                {currentTrack.type !== "local" && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => openExternalLink((currentTrack as any).url)}
+                    className="text-white hover:bg-white/20"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </Button>
+                )}
 
                 <Dialog open={isPlaylistOpen} onOpenChange={setIsPlaylistOpen}>
                   <DialogTrigger asChild>

@@ -290,8 +290,8 @@ export const workoutPlans: DayPlan[] = [
     tasks: [
       {
         id: "w7_1",
-        title: "ไม่มีอลิปส์เจาะ ใช้วิ่งเก็ต กีฬาอื่น",
-        detail: "พักดีหรือ หรือเล่นอื่น 30 นาที",
+        title: "Relax Day",
+        detail: "พักผ่อนเล่นคาดิโอ้ 30 นาที",
         category: "workout",
         durationMin: 30,
         playlistId: "recovery_walk",
@@ -540,200 +540,66 @@ export const englishPlans: DayPlan[] = [
 ]
 
 export const musicSources: Record<string, MusicSource[]> = {
-  // Workout playlists
-  push_strength: [
+  // Local assets playlist (bundled MP3s in /assets)
+  local_assets: [
     {
-      id: "push_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=fKopy74weus",
-      title: "Thunder - Imagine Dragons",
+      id: "asset_1",
+      type: "local",
+      uri: "/assets/- Feel Invincible - Skillet.mp3",
+      title: "Feel Invincible - Skillet",
     },
     {
-      id: "push_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=PsO6ZnUZI0g",
-      title: "Stronger - Kanye West",
+      id: "asset_2",
+      type: "local",
+      uri: "/assets/ATLXS - PASSO BEM SOLTO SLOWED.mp3",
+      title: "PASSO BEM SOLTO (SLOWED) - ATLXS",
     },
     {
-      id: "push_3",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=kXYiU_JCYtU",
-      title: "Numb/Encore - Linkin Park",
-    },
-  ],
-  pull_strength: [
-    {
-      id: "pull_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=09R8_2nJtjg",
-      title: "Lose Yourself - Eminem",
+      id: "asset_3",
+      type: "local",
+      uri: "/assets/Lady Gaga-Judas S L O W E D.mp3",
+      title: "Judas (SLOWED) - Lady Gaga",
     },
     {
-      id: "pull_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=ZbZSe6N_BXs",
-      title: "Happy - Pharrell Williams",
-    },
-  ],
-  core_abs: [
-    {
-      id: "core_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=OPf0YbXqDm0",
-      title: "Uptown Funk - Bruno Mars",
+      id: "asset_4",
+      type: "local",
+      uri: "/assets/M U.mp3",
+      title: "M U",
     },
     {
-      id: "core_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=hT_nvWreIhg",
-      title: "Shape of You - Ed Sheeran",
-    },
-  ],
-  legs_glutes: [
-    {
-      id: "legs_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=CevxZvSJLk8",
-      title: "Roar - Katy Perry",
+      id: "asset_5",
+      type: "local",
+      uri: "/assets/Skillet - Comatose With Violin Intro.mp3",
+      title: "Comatose (Violin Intro) - Skillet",
     },
     {
-      id: "legs_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=RgKAFK5djSk",
-      title: "Waka Waka - Shakira",
-    },
-  ],
-  shoulder_arms: [
-    {
-      id: "shoulder_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=YQHsXMglC9A",
-      title: "Hello - Adele",
+      id: "asset_6",
+      type: "local",
+      uri: "/assets/Skillet - _The Resistance_ Official Lyric Video.mp3",
+      title: "The Resistance - Skillet",
     },
     {
-      id: "shoulder_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=nfWlot6h_JM",
-      title: "Shake It Off - Taylor Swift",
-    },
-  ],
-  full_body: [
-    {
-      id: "full_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=kJQP7kiw5Fk",
-      title: "Despacito - Luis Fonsi",
+      id: "asset_7",
+      type: "local",
+      uri: "/assets/SLAVA FUNK_ Slowed.mp3",
+      title: "SLAVA FUNK (Slowed)",
     },
     {
-      id: "full_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=pRpeEdMmmQ0",
-      title: "Havana - Camila Cabello",
-    },
-  ],
-  recovery_walk: [
-    {
-      id: "recovery_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=_VONMkKkdf4",
-      title: "Peaceful Piano - Ludovico Einaudi",
+      id: "asset_8",
+      type: "local",
+      uri: "/assets/THAISUBEst-ce que tu maimes _ - Matre Gims.mp3",
+      title: "Est-ce que tu m'aimes - Maître Gims",
     },
     {
-      id: "recovery_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=5qap5aO4i9A",
-      title: "Calm Nature Sounds",
-    },
-  ],
-
-  // English learning playlists
-  focus_lofi: [
-    {
-      id: "lofi_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=5qap5aO4i9A",
-      title: "Lo-fi Hip Hop Study Mix",
-    },
-    {
-      id: "lofi_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=jfKfPfyJRdk",
-      title: "Chill Lo-fi Beats",
-    },
-  ],
-  news_bgm: [
-    {
-      id: "news_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=DWcJFNfaw9c",
-      title: "Soft Background Music",
-    },
-    {
-      id: "news_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=1ZYbU82GVz4",
-      title: "Reading Background Music",
-    },
-  ],
-  story_time: [
-    {
-      id: "story_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=_VONMkKkdf4",
-      title: "Peaceful Piano for Reading",
-    },
-    {
-      id: "story_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=lFcSrYw-ARY",
-      title: "Soft Classical Music",
-    },
-  ],
-  toeic_drill: [
-    {
-      id: "toeic_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=5qap5aO4i9A",
-      title: "Focus Study Music",
-    },
-    {
-      id: "toeic_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=jfKfPfyJRdk",
-      title: "Concentration Music",
-    },
-  ],
-  sing_along: [
-    {
-      id: "sing_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=YQHsXMglC9A",
-      title: "Hello - Adele (English Learning)",
-    },
-    {
-      id: "sing_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=nfWlot6h_JM",
-      title: "Shake It Off - Taylor Swift",
-    },
-  ],
-  review_chill: [
-    {
-      id: "review_1",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=_VONMkKkdf4",
-      title: "Calm Review Music",
-    },
-    {
-      id: "review_2",
-      type: "youtube",
-      uri: "https://youtube.com/watch?v=5qap5aO4i9A",
-      title: "Peaceful Study Sounds",
+      id: "asset_9",
+      type: "local",
+      uri: "/assets/Yad - English version tiktok.mp3",
+      title: "Yad (English Version) - TikTok",
     },
   ],
 }
 
-export const dayNames = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"]
+export const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 export const defaultNotificationTimes = {
   morning: "06:45", // เช้า: 06:45 ทุกวัน

@@ -38,13 +38,27 @@ export default function TaskManager({
     description: "",
     category: "custom" as "workout" | "english" | "custom",
     time: "",
-    musicPlaylist: "",
+    musicPlaylist: "local_assets",
   })
 
   const todayTasks = tasks.filter((task) => task.day === currentDay)
   const workoutTasks = todayTasks.filter((task) => task.category === "workout")
   const englishTasks = todayTasks.filter((task) => task.category === "english")
   const customTasks = todayTasks.filter((task) => task.category === "custom")
+
+  const isTaskLocked = (task: Task) => {
+    if (!task.completed || !task.completedAt) return false
+    const startOfWeek = (d: Date) => {
+      const date = new Date(d)
+      const day = (date.getDay() + 6) % 7 // Monday=0
+      date.setHours(0, 0, 0, 0)
+      date.setDate(date.getDate() - day)
+      return date
+    }
+    const thisWeekStart = startOfWeek(new Date()).getTime()
+    const doneWeek = startOfWeek(new Date(task.completedAt)).getTime()
+    return Number.isFinite(doneWeek) && doneWeek === thisWeekStart
+  }
 
   const handleAddTask = () => {
     if (!newTask.title.trim()) return
@@ -80,7 +94,13 @@ export default function TaskManager({
 
   const TaskCard = ({ task, categoryColor }: { task: Task; categoryColor: string }) => (
     <div className="flex items-center gap-3 p-3 rounded-lg bg-accent/50 group">
-      <Button size="sm" variant="ghost" onClick={() => onTaskToggle(task.id)} className="p-0 h-auto">
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => onTaskToggle(task.id)}
+        className="p-0 h-auto"
+        disabled={isTaskLocked(task)}
+      >
         {task.completed ? (
           <CheckCircle className="w-5 h-5 text-primary" />
         ) : (
@@ -108,7 +128,7 @@ export default function TaskManager({
 
       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
         {task.musicPlaylist && (
-          <Button size="sm" variant="ghost" onClick={() => onPlayMusic(task.musicPlaylist!)} className="p-2">
+          <Button size="sm" variant="ghost" onClick={() => onPlayMusic('local_assets')} className="p-2">
             <Music className="w-4 h-4" />
           </Button>
         )}

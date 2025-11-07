@@ -12,7 +12,13 @@ export const storage = {
   getTasks: (): Task[] => {
     if (typeof window === "undefined") return []
     const stored = localStorage.getItem(STORAGE_KEYS.TASKS)
-    return stored ? JSON.parse(stored) : []
+    const parsed: any[] = stored ? JSON.parse(stored) : []
+    // Revive Date fields
+    return parsed.map((t) => ({
+      ...t,
+      createdAt: t.createdAt ? new Date(t.createdAt) : undefined,
+      completedAt: t.completedAt ? new Date(t.completedAt) : undefined,
+    }))
   },
 
   saveTasks: (tasks: Task[]) => {

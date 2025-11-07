@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CheckSquare, MusicIcon, BarChart3, SettingsIcon } from "lucide-react"
 import type { Task, UserSettings } from "@/lib/types"
-import { defaultWorkoutTasks, defaultEnglishTasks, dayNames } from "@/lib/data"
+import { defaultWorkoutTasks, defaultEnglishTasks, dayNames, musicPlaylists } from "@/lib/data"
 import { storage } from "@/lib/storage"
 import { NotificationManager } from "@/lib/notifications"
 import TaskManager from "@/components/task-manager"
@@ -40,7 +40,28 @@ export default function HabitMusicApp() {
       setTasks(initialTasks)
       storage.saveTasks(initialTasks)
     } else {
-      setTasks(storedTasks)
+      // Weekly reset: if a task was completed in a previous calendar week, reset it
+      const startOfWeek = (d: Date) => {
+        const date = new Date(d)
+        const day = (date.getDay() + 6) % 7 // Monday=0
+        date.setHours(0, 0, 0, 0)
+        date.setDate(date.getDate() - day)
+        return date
+      }
+      const thisWeekStart = startOfWeek(new Date()).getTime()
+      let changed = false
+      const normalized = storedTasks.map((t) => {
+        if (t.completed && t.completedAt) {
+          const doneWeek = startOfWeek(new Date(t.completedAt)).getTime()
+          if (Number.isFinite(doneWeek) && doneWeek < thisWeekStart) {
+            changed = true
+            return { ...t, completed: false, completedAt: undefined }
+          }
+        }
+        return t
+      })
+      setTasks(normalized)
+      if (changed) storage.saveTasks(normalized)
     }
 
     setSettings(storedSettings)
@@ -48,7 +69,9 @@ export default function HabitMusicApp() {
 
     const savedMusic = storage.getCurrentMusic()
     if (savedMusic) {
-      setCurrentPlaylist(savedMusic.playlist)
+      const playlist = savedMusic.playlist
+      const fallback = (playlist && (musicPlaylists as any)[playlist]) ? playlist : 'local_assets'
+      setCurrentPlaylist(fallback)
       setIsPlaying(savedMusic.isPlaying)
     }
 
@@ -59,15 +82,28 @@ export default function HabitMusicApp() {
   }, [])
 
   const toggleTask = (taskId: string) => {
-    const updatedTasks = tasks.map((task) =>
-      task.id === taskId
-        ? {
-            ...task,
-            completed: !task.completed,
-            completedAt: !task.completed ? new Date() : undefined,
-          }
-        : task,
-    )
+    const startOfWeek = (d: Date) => {
+      const date = new Date(d)
+      const day = (date.getDay() + 6) % 7 // Monday=0
+      date.setHours(0, 0, 0, 0)
+      date.setDate(date.getDate() - day)
+      return date
+    }
+    const thisWeekStart = startOfWeek(new Date()).getTime()
+    const updatedTasks = tasks.map((task) => {
+      if (task.id !== taskId) return task
+      // Lock if already completed in the same calendar week
+      const locked =
+        task.completed &&
+        task.completedAt &&
+        startOfWeek(new Date(task.completedAt)).getTime() === thisWeekStart
+      if (locked) return task
+      // Toggle; when marking complete, stamp completedAt
+      if (!task.completed) {
+        return { ...task, completed: true, completedAt: new Date() }
+      }
+      return { ...task, completed: false, completedAt: undefined }
+    })
     setTasks(updatedTasks)
     storage.saveTasks(updatedTasks)
   }
@@ -143,7 +179,7 @@ export default function HabitMusicApp() {
             <p className="text-muted-foreground">วันนี้เป็นอย่างไรบ้าง?</p>
           </div>
           <div className="text-right">
-            <div className="text-sm text-muted-foreground">วัน{currentDay}</div>
+            <div className="text-sm text-muted-foreground">Today</div>
             <div className="font-semibold">{dayNames[currentDay - 1]}</div>
           </div>
         </div>
@@ -157,7 +193,7 @@ export default function HabitMusicApp() {
               onClick={() => setCurrentDay(index + 1)}
               className="min-w-fit"
             >
-              {day.slice(0, 3)}
+              {day}
             </Button>
           ))}
         </div>
